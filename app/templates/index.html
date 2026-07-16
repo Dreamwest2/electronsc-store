@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="hero">
+    <h1>Інтернет-магазин електроніки</h1>
+    <p>Телевізори, ноутбуки, смартфони, комплектуючі та інша техніка.</p>
+    <a class="btn" href="{{ url_for('products.products_list') }}">Перейти до товарів</a>
+</section>
+
+<section>
+    <h2>Пошук товару за ID</h2>
+
+    <form action="{{ url_for('products.search_by_id') }}" method="GET" class="search-form">
+        <input type="number" name="id" placeholder="Введіть ID товару">
+        <button type="submit">Знайти</button>
+    </form>
+</section>
+
+<section>
+    <h2>Популярні товари</h2>
+
+    <div class="products-grid">
+        {% for product in products %}
+            <div class="product-card">
+                <h3>{{ product.name }}</h3>
+                <p>ID: {{ product.id }}</p>
+                <p>{{ product.short_description }}</p>
+                <strong>{{ product.price }} грн</strong>
+                <a href="{{ url_for('products.product_detail', product_id=product.id) }}">Детальніше</a>
+            </div>
+        {% else %}
+            <p>Поки що товарів немає.</p>
+        {% endfor %}
+    </div>
+</section>
+
+{% endblock %}

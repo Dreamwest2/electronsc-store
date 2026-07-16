@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Кошик</h1>
+
+{% if cart_items %}
+
+<table>
+    <tr>
+        <th>Товар</th>
+        <th>Ціна</th>
+        <th>Кількість</th>
+        <th>Сума</th>
+        <th>Дія</th>
+    </tr>
+
+    {% for item in cart_items %}
+    <tr>
+        <td>{{ item.product.name }}</td>
+        <td>{{ item.product.price }} грн</td>
+        <td>
+            <form action="{{ url_for('orders.update_cart', item_id=item.id) }}" method="POST">
+                <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.quantity }}">
+                <button type="submit">Оновити</button>
+            </form>
+        </td>
+        <td>{{ item.product.price * item.quantity }} грн</td>
+        <td>
+            <form action="{{ url_for('orders.remove_from_cart', item_id=item.id) }}" method="POST">
+                <button type="submit">Видалити</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+<h2>Загальна сума: {{ total }} грн</h2>
+
+<form action="{{ url_for('orders.checkout') }}" method="POST">
+    <button type="submit">Оформити замовлення</button>
+</form>
+
+{% else %}
+
+<p>Кошик порожній.</p>
+<a class="btn" href="{{ url_for('products.products_list') }}">Перейти до товарів</a>
+
+{% endif %}
+
+{% endblock %}

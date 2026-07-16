@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Мої замовлення</h1>
+
+{% if orders %}
+
+<table>
+    <tr>
+        <th>ID замовлення</th>
+        <th>Сума</th>
+        <th>Статус</th>
+        <th>Дата</th>
+        <th>Оплата</th>
+    </tr>
+
+    {% for order in orders %}
+    <tr>
+        <td>{{ order.id }}</td>
+        <td>{{ order.total_price }} грн</td>
+        <td>{{ order.status }}</td>
+        <td>{{ order.created_at }}</td>
+        <td>
+            {% if order.status != "paid" %}
+                <a class="btn" href="{{ url_for('payments.pay_order_page', order_id=order.id) }}">
+                    Оплатити PayPal
+                </a>
+            {% else %}
+                Оплачено
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% else %}
+
+<p>У вас ще немає замовлень.</p>
+
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Оплата замовлення #{{ order.id }}</h1>
+
+<p><b>Сума в магазині:</b> {{ order.total_price }} грн</p>
+<p><b>Статус:</b> {{ order.status }}</p>
+
+<p>
+    Для тестової PayPal-оплати сума конвертується в USD на сервері.
+</p>
+
+<div id="paypal-button-container"></div>
+
+<script src="https://www.paypal.com/sdk/js?client-id={{ paypal_client_id }}&currency={{ paypal_currency }}"></script>
+
+<script>
+    paypal.Buttons({
+        createOrder: function() {
+            return fetch("{{ url_for('payments.create_paypal_order', order_id=order.id) }}", {
+                method: "POST"
+            })
+            .then(function(response) {
+                return response.json();
+            })
+            .then(function(orderData) {
+                if (orderData.error) {
+                    alert(orderData.error);
+                    throw new Error(orderData.error);
+                }
+
+                return orderData.id;
+            });
+        },
+
+        onApprove: function() {
+            return fetch("{{ url_for('payments.capture_paypal_order', order_id=order.id) }}", {
+                method: "POST"
+            })
+            .then(function(response) {
+                return response.json();
+            })
+            .then(function(data) {
+                if (data.status === "success") {
+                    alert("Оплата успішна!");
+                    window.location.href = "{{ url_for('orders.orders') }}";
+                } else {
+                    alert("Помилка оплати.");
+                }
+            });
+        },
+
+        onError: function(error) {
+            console.error(error);
+            alert("Сталася помилка PayPal.");
+        }
+    }).render("#paypal-button-container");
+</script>
+
+{% endblock %}

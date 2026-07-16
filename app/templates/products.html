@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Каталог товарів</h1>
+
+<form action="{{ url_for('products.search_by_id') }}" method="GET" class="search-form">
+    <input type="number" name="id" placeholder="Введіть ID товару">
+    <button type="submit">Знайти</button>
+</form>
+
+<div class="products-grid">
+    {% for product in products %}
+        <div class="product-card">
+            <h3>{{ product.name }}</h3>
+            <p>ID товару: {{ product.id }}</p>
+            <p>{{ product.short_description }}</p>
+            <p>На складі: {{ product.quantity }}</p>
+            <strong>{{ product.price }} грн</strong>
+            <br>
+            <a href="{{ url_for('products.product_detail', product_id=product.id) }}">
+                Детальніше
+            </a>
+
+            {% if current_user.is_authenticated %}
+            <form action="{{ url_for('orders.add_to_cart', product_id=product.id) }}" method="POST">
+            <button type="submit">Додати в кошик</button>
+            </form>
+            {% endif %}
+            
+        </div>
+    {% else %}
+        <p>Товарів не знайдено.</p>
+    {% endfor %}
+</div>
+
+{% endblock %}

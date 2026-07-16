@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="product-detail">
+    <h1>{{ product.name }}</h1>
+
+    <p><b>ID товару:</b> {{ product.id }}</p>
+    <p><b>Ціна:</b> {{ product.price }} грн</p>
+    <p><b>Кількість на складі:</b> {{ product.quantity }}</p>
+
+    <h3>Опис</h3>
+    <p>{{ product.full_description }}</p>
+
+    <h3>Технічні характеристики</h3>
+
+    {% if product.specs %}
+        <table>
+            {% for spec in product.specs %}
+                <tr>
+                    <td><b>{{ spec.spec_name }}</b></td>
+                    <td>{{ spec.spec_value }}</td>
+                </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>Характеристики ще не додані.</p>
+    {% endif %}
+
+    <br>
+{% if current_user.is_authenticated %}
+    <form action="{{ url_for('orders.add_to_cart', product_id=product.id) }}" method="POST">
+        <button type="submit">Додати в кошик</button>
+    </form>
+{% else %}
+    <p>Щоб додати товар у кошик, потрібно увійти в акаунт.</p>
+    <a class="btn" href="{{ url_for('auth.login') }}">Увійти</a>
+{% endif %}
+
+<br>
+    <a class="btn" href="{{ url_for('products.products_list') }}">Назад до товарів</a>
+</div>
+
+{% endblock %}
